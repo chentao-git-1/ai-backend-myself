@@ -22,11 +22,11 @@ public class ChatService {
     public ChatService(ChatClient.Builder builder, ChatModel chatModel, SessionService sessionService){
         this.sessionService = sessionService;
 
-        sessionService=DefaultSessionService.builder()
-                .sessionRepository(
-                        InMemorySessionRepository.builder().build()
-                )
-                .build();
+//        sessionService=DefaultSessionService.builder()
+//                .sessionRepository(
+//                        InMemorySessionRepository.builder().build()
+//                )
+//                .build();
 
         ChatModelSummarizer summarizer =
                 ChatModelSummarizer.builder(chatModel)
@@ -42,7 +42,7 @@ public class ChatService {
                         "约束：先讲原理，不直接提供练习答案。\n" +
                         "输出要求：原理讲解、代码示例、思考题。")
                 .defaultAdvisors(
-                        SessionAdvisors.builder(sessionService)
+                        SessionAdvisors.builder(this.sessionService)
                                 .compaction(
                                         //上下文管理窗口超过两轮触发（）
                                         new TurnCountTrigger(2),
