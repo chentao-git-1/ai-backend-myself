@@ -5,6 +5,8 @@ import org.springframework.ai.session.DefaultSessionService;
 import org.springframework.ai.session.InMemorySessionRepository;
 import org.springframework.ai.session.SessionService;
 import org.springframework.ai.session.advisor.SessionAdvisors;
+import org.springframework.ai.session.compaction.TurnCountTrigger;
+import org.springframework.ai.session.compaction.WindowCompactionStrategy;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 
@@ -21,7 +23,15 @@ public class ChatService {
                         "约束：先讲原理，不直接提供练习答案。\n" +
                         "输出要求：原理讲解、代码示例、思考题。")
                 .defaultAdvisors(
-                        SessionAdvisors.builder(sessionService).build()
+                        SessionAdvisors.builder(sessionService)
+                                .compaction(
+                                        //上下文管理窗口超过两轮触发（）
+                                        new TurnCountTrigger(2),
+                                        WindowCompactionStrategy.builder()
+                                                //觉得留下多少
+                                                .lastTurns(2)
+                                                .build()
+                                ).build()
                 )
                 .build();
     }
@@ -47,7 +57,24 @@ public class ChatService {
                 .user(message)
                 .advisors(SessionAdvisors.session(conversationId))
                 .stream()
-                .content();
+                .content()
+                .doOnComplete(() -> {
+                    System.out.println(
+                            "active="
+                                    + sessionService
+                                    .getActiveMessages(conversationId)
+                                    .size()
+                                    + ", all="
+                                    + sessionService
+                                    .getMessages(conversationId)
+                                    .size()
+                    );
+
+                    sessionService.getActiveMessages(conversationId)
+                            .forEach(msg -> System.out.println(
+                                    msg.getMessageType() + ": " + msg.getText()
+                            ));
+                });
     }
 
 
