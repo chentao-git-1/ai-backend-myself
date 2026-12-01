@@ -7,3 +7,12 @@ spring:
       base-url: https://api.deepseek.com
       chat:
         model: ${AI_MODEL}
+    session:
+      repository:
+        jdbc:
+          initialize-schema: always
+          continue-on-error: false
+  datasource:
+    url: jdbc:mysql://localhost:3306/ct666ai
+    username: ${AI_DB_USERNAME}
+    password: ${AI_DB_PASSWORD}

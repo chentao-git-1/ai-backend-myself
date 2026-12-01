@@ -17,10 +17,20 @@ public class ChatService {
 
     private final ChatClient client;
 
-    public ChatService(ChatClient.Builder builder, ChatModel chatModel){
+    private final SessionService sessionService;
+
+    public ChatService(ChatClient.Builder builder, ChatModel chatModel, SessionService sessionService){
+        this.sessionService = sessionService;
+
+        sessionService=DefaultSessionService.builder()
+                .sessionRepository(
+                        InMemorySessionRepository.builder().build()
+                )
+                .build();
+
         ChatModelSummarizer summarizer =
                 ChatModelSummarizer.builder(chatModel)
-                        // TODO 1：使用 .systemPrompt(...) 添加你自己的摘要要求
+                        //1：使用 .systemPrompt(...) 添加你自己的摘要要求
                         .systemPrompt("你是一位摘要提炼师，你的任务就是去提炼摘要，使用中文保留项目名称、代号、技术选型等关键事实。\n" +
                                 "结合已有摘要和新提供的对话进行整理，不编造信息。\n" +
                                 "只输出摘要，不继续回答聊天记录中的问题。")
@@ -45,14 +55,11 @@ public class ChatService {
                                 ).build()
                 )
                 .build();
+
+
     }
 
-    SessionService sessionService =
-            DefaultSessionService.builder()
-                    .sessionRepository(
-                            InMemorySessionRepository.builder().build()
-                    )
-                    .build();
+
 
     public String chat(
             String message,String conversationId){
