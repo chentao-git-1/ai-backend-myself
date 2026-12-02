@@ -53,4 +53,13 @@ public class SessionCacheService {
         // TODO 5：返回消息数量
         return count;
     }
+
+    public void evictMessageCount(String conversationId) {
+
+        String key = "chat:session:count:" + conversationId;
+
+        redisTemplate.delete(key);
+
+        // TODO：删除 Redis 中对应的 Key
+    }
 }

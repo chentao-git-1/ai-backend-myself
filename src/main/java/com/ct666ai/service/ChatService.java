@@ -19,8 +19,11 @@ public class ChatService {
 
     private final SessionService sessionService;
 
-    public ChatService(ChatClient.Builder builder, ChatModel chatModel, SessionService sessionService){
+    private final SessionCacheService sessionCacheService;
+
+    public ChatService(ChatClient.Builder builder, ChatModel chatModel, SessionService sessionService, SessionCacheService sessionCacheService){
         this.sessionService = sessionService;
+        this.sessionCacheService = sessionCacheService;
 
 //        sessionService=DefaultSessionService.builder()
 //                .sessionRepository(
@@ -63,11 +66,15 @@ public class ChatService {
 
     public String chat(
             String message,String conversationId){
-        return client.prompt()
-                .user(message)
-                .advisors(SessionAdvisors.session(conversationId))
-                .call()
-                .content();
+        try {
+            return client.prompt()
+                    .user(message)
+                    .advisors(SessionAdvisors.session(conversationId))
+                    .call()
+                    .content();
+        }finally {
+            sessionCacheService.evictMessageCount(conversationId);
+        }
     }
 
     public Flux<String> streamChat(String message,String conversationId){
@@ -76,6 +83,9 @@ public class ChatService {
                 .advisors(SessionAdvisors.session(conversationId))
                 .stream()
                 .content()
+                .doFinally(signalType -> {
+                    sessionCacheService.evictMessageCount(conversationId);
+                })
                 .doOnComplete(() -> {
                     System.out.println(
                             "active="
