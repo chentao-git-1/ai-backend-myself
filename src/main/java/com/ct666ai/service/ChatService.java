@@ -1,5 +1,6 @@
 package com.ct666ai.service;
 
+import com.ct666ai.tool.CalculatorTools;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.session.DefaultSessionService;
@@ -21,9 +22,12 @@ public class ChatService {
 
     private final SessionCacheService sessionCacheService;
 
-    public ChatService(ChatClient.Builder builder, ChatModel chatModel, SessionService sessionService, SessionCacheService sessionCacheService){
+    private final CalculatorTools calculatorTools;
+
+    public ChatService(ChatClient.Builder builder, ChatModel chatModel, SessionService sessionService, SessionCacheService sessionCacheService, CalculatorTools calculatorTools){
         this.sessionService = sessionService;
         this.sessionCacheService = sessionCacheService;
+        this.calculatorTools = calculatorTools;
 
 //        sessionService=DefaultSessionService.builder()
 //                .sessionRepository(
@@ -70,6 +74,7 @@ public class ChatService {
             return client.prompt()
                     .user(message)
                     .advisors(SessionAdvisors.session(conversationId))
+                    .tools(calculatorTools)
                     .call()
                     .content();
         }finally {
@@ -81,6 +86,7 @@ public class ChatService {
         return client.prompt()
                 .user(message)
                 .advisors(SessionAdvisors.session(conversationId))
+                .tools(calculatorTools)
                 .stream()
                 .content()
                 .doFinally(signalType -> {
