@@ -1,6 +1,7 @@
 package com.ct666ai.controller;
 
 import com.ct666ai.service.ChatService;
+import com.ct666ai.service.SessionCacheService;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
@@ -16,9 +17,11 @@ public class ChatController {
 
 
     private final ChatService chatService;
+    private final SessionCacheService sessionCacheService;
 
-    public ChatController(ChatService chatService) {
+    public ChatController(ChatService chatService, SessionCacheService sessionCacheService) {
         this.chatService = chatService;
+        this.sessionCacheService = sessionCacheService;
     }
 
     @PostMapping("/chat")
@@ -50,6 +53,14 @@ public class ChatController {
         // TODO 3：返回 Flux
         return stringFlux;
 
+    }
+
+    @GetMapping("/session/count")
+    public int getMessageCount(
+            @RequestParam String conversationId) {
+
+        // TODO：调用 SessionCacheService
+        return sessionCacheService.getMessageCount(conversationId);
     }
 
 
