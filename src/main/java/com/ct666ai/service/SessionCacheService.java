@@ -66,9 +66,14 @@ public class SessionCacheService {
         // 设置 5 分钟过期时间
         long min=300+ ThreadLocalRandom.current().nextLong(60);
 
-        redisTemplate.opsForValue().set(key
-                ,String.valueOf(count)
-                ,count==-1?Duration.ofSeconds(30):Duration.ofSeconds(min));
+        try {
+            redisTemplate.opsForValue().set(key
+                    , String.valueOf(count)
+                    , count == -1 ? Duration.ofSeconds(30) : Duration.ofSeconds(min));
+        }catch (DataAccessException e){
+            System.out.println(e);
+
+        }
 
         // 5：返回消息数量
         return count;
@@ -79,7 +84,12 @@ public class SessionCacheService {
         String key = "chat:session:count:" + conversationId;
 
         // 删除 Redis 中对应的 Key
-        redisTemplate.delete(key);
+        try {
+            redisTemplate.delete(key);
+        }catch (DataAccessException e){
+            System.out.println(e);
+            System.out.println("删除缓存失败");
+        }
 
 
     }
