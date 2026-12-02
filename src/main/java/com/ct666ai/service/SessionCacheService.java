@@ -48,7 +48,7 @@ public class SessionCacheService {
 
         // TODO 4：将消息数量写入 Redis
         // 设置 5 分钟过期时间
-        redisTemplate.opsForValue().set(key,String.valueOf(count),300);
+        redisTemplate.opsForValue().set(key,String.valueOf(count),Duration.ofMinutes(5));
 
         // TODO 5：返回消息数量
         return count;
