@@ -7,6 +7,8 @@ import org.springframework.stereotype.Service;
 
 import java.time.Duration;
 import java.util.List;
+import java.util.Random;
+import java.util.concurrent.ThreadLocalRandom;
 
 @Service
 public class SessionCacheService {
@@ -43,12 +45,18 @@ public class SessionCacheService {
         else{
             System.out.println("Cache Miss");
             List<Message> messages=sessionService.getMessages(conversationId);
-            count=messages.size();
+            if (message.isEmpty()){
+                count=-1;
+            }else {
+                count = messages.size();
+            }
         }
 
         // TODO 4：将消息数量写入 Redis
         // 设置 5 分钟过期时间
-        redisTemplate.opsForValue().set(key,String.valueOf(count),Duration.ofMinutes(5));
+        long min=300+ ThreadLocalRandom.current().nextLong(60);
+
+        redisTemplate.opsForValue().set(key,String.valueOf(count),Duration.ofSeconds(min));
 
         // TODO 5：返回消息数量
         return count;
