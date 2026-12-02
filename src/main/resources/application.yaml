@@ -16,3 +16,8 @@ spring:
     url: jdbc:mysql://localhost:3306/ct666ai
     username: ${AI_DB_USERNAME}
     password: ${AI_DB_PASSWORD}
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      database: 0
