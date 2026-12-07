@@ -1,16 +1,15 @@
 package com.ct666ai.service;
 
 
+import com.ct666ai.dto.StudyDay;
 import com.ct666ai.dto.StudyPlan;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.session.SessionService;
-import org.springframework.ai.session.advisor.SessionAdvisors;
-import org.springframework.ai.session.compaction.ChatModelSummarizer;
-import org.springframework.ai.session.compaction.TurnCountTrigger;
-import org.springframework.ai.session.compaction.WindowCompactionStrategy;
 import org.springframework.stereotype.Service;
-import reactor.core.publisher.Flux;
+
+
+import java.util.List;
 
 @Service
 public class StudyPlanService {
@@ -24,15 +23,64 @@ public class StudyPlanService {
 
 
         this.client=builder
-                .defaultSystem("你是一名学习计划教师，专门给学生定制学习计划")
+                .defaultSystem("你是一名专业的学习规划助手。\n" +
+                        "根据用户提供的学习主题生成学习计划。\n" +
+                        "\n" +
+                        "要求：\n" +
+                        "1. 学习计划必须恰好包含3天。\n" +
+                        "2. 每天学习时长必须为180分钟。\n" +
+                        "3. 每天至少安排3项具体任务。\n" +
+                        "4. 任务必须与用户提供的学习主题相关。")
                 .build();
     }
 
     public StudyPlan generatePlan(String message){
-        return client.prompt()
+        StudyPlan studyPlan=client.prompt()
                 .user(message)
                 .call()
                 .entity(StudyPlan.class);
+            if (studyPlan == null) {
+                return null;
+            }
+        validatePlan(studyPlan);
+        return studyPlan;
+
+    }
+
+    private void validatePlan(StudyPlan plan) {
+
+        List<StudyDay> studyDaysList=plan.days();
+
+        // TODO 1：检查 plan 和 days 是否为空
+
+        if (plan==null||plan.days().size()==0)
+            throw new RuntimeException();
+
+        // TODO 2：检查是否恰好有3天
+        if(plan.days().size()==3)
+            throw new RuntimeException();
+
+        // TODO 3：遍历每天的学习安排
+        int count=0;
+        for (StudyDay studyDay :studyDaysList){
+            System.out.println(studyDay);
+            // TODO 4：检查 minutes 是否等于180
+            count+=studyDay.minutes();
+            if (studyDay.tasks().size()>3) {
+                System.out.println("达标");
+            }
+
+        }
+        if(count==180)
+            System.out.println("minutes等于180");
+
+
+
+
+
+
+        // TODO 5：检查 tasks 是否至少有3项
+
 
     }
 
