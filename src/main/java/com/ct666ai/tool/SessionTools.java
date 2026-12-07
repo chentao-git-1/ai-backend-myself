@@ -32,13 +32,14 @@ public class SessionTools {
     ) {
 
         // TODO 1：从 ToolContext 获取 conversationId
-        String conversationId = toolContext.getContext().get("conversationId").toString();
+        Object value = toolContext.getContext().get("conversationId");
 
         // TODO 2：检查 conversationId 是否为空
-        if(conversationId==null){
-            return "无效conversationId";
-
+        if (!(value instanceof String conversationId)
+                || conversationId.isBlank()) {
+            return "无效会话上下文";
         }
+
         List<Message> messages=new ArrayList<>();
 
         if("all".equals(scope))
