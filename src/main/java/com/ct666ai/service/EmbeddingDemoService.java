@@ -47,7 +47,7 @@ public class EmbeddingDemoService {
 
         // TODO 1：检查两个文本是否为空
         if(text1==null||text1.isBlank()||text2==null||text2.isBlank()){
-            throw new IllegalAccessException("文本为空");
+            throw new IllegalArgumentException("文本为空");
         }
 
         // TODO 2：分别生成两个文本的向量
@@ -59,7 +59,7 @@ public class EmbeddingDemoService {
         int dimensions1=embed1.length;
         int dimensions2=embed2.length;
         if (dimensions1!=dimensions2){
-            throw new IllegalAccessException("向量的维度出错");
+            throw new IllegalStateException("向量的维度出错");
         }
 
         double dotProduct = 0;
@@ -76,7 +76,7 @@ public class EmbeddingDemoService {
 
         // TODO 5：检查模长是否为0
         if(norm1==0||norm2==0){
-            throw new IllegalAccessException("模长错误");
+            throw new IllegalStateException ("模长错误");
         }
 
 
