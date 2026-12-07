@@ -29,6 +29,8 @@ public class StudyPlanController {
 
 
         // TODO 3：调用 Service 并返回结果
-        studyPlanService.streamChat(topic);
+        StudyPlan studyPlan = studyPlanService.streamChat(topic);
+
+        return studyPlan;
     }
 }

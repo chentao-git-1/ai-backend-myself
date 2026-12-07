@@ -17,12 +17,10 @@ public class StudyPlanService {
 
     private final ChatClient client;
 
-    private final SessionCacheService sessionCacheService;
 
     private final SessionService sessionService ;
 
-    public StudyPlanService(ChatClient.Builder builder, ChatClient client, SessionCacheService sessionCacheService, SessionService sessionService, ChatModel chatModel) {
-        this.sessionCacheService = sessionCacheService;
+    public StudyPlanService(ChatClient.Builder builder, SessionCacheService sessionCacheService, SessionService sessionService, ChatModel chatModel) {
 
         this.sessionService = sessionService;
 
@@ -35,21 +33,7 @@ public class StudyPlanService {
                                 "只输出摘要，不继续回答聊天记录中的问题。")
                         .build();
         this.client=builder
-                .defaultSystem("ai")
-                .defaultAdvisors(
-                        SessionAdvisors.builder(this.sessionService)
-                                .compaction(
-                                        //上下文管理窗口超过两轮触发（）
-                                        new TurnCountTrigger(2),
-                                        WindowCompactionStrategy.builder()
-                                                //觉得留下多少
-                                                .lastTurns(2)
-                                                //2：调用 .summarizer(...)，传入上面创建的摘要器
-                                                .summarizer(summarizer)
-                                                .build()
-                                ).build()
-                )
-
+                .defaultSystem("你是一名学习计划教师，专门给学生定制学习计划")
                 .build();
     }
 
