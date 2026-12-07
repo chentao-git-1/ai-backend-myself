@@ -40,4 +40,47 @@ public class EmbeddingDemoService {
                 "vectorPreview", vectorPreview
         );
     }
+
+    public double calculateSimilarity(
+            String text1,
+            String text2) throws IllegalAccessException {
+
+        // TODO 1：检查两个文本是否为空
+        if(text1==null||text1.isBlank()||text2==null||text2.isBlank()){
+            throw new IllegalAccessException("文本为空");
+        }
+
+        // TODO 2：分别生成两个文本的向量
+        float[] embed1 = embeddingModel.embed(text1);
+        float[] embed2 = embeddingModel.embed(text2);
+
+
+        // TODO 3：检查两个向量的维度是否相同
+        int dimensions1=embed1.length;
+        int dimensions2=embed2.length;
+        if (dimensions1==dimensions2){
+            throw new IllegalAccessException("向量的维度出错");
+        }
+
+        double dotProduct = 0;
+        double norm1 = 0;
+        double norm2 = 0;
+
+        // TODO 4：使用 for 循环计算点积和两个向量的模长平方
+        for(int i=0;i<dimensions1;i++){
+            dotProduct+=embed1[i]*embed2[i];
+            norm1=embed1[i]*embed1[i];
+            norm2=embed2[i]*embed2[i];
+
+        }
+
+        // TODO 5：检查模长是否为0
+        if(norm1==0||norm2==0){
+            throw new IllegalAccessException("模长错误");
+        }
+
+
+        // TODO 6：计算并返回余弦相似度
+        return dotProduct/norm1/norm2
+    }
 }
