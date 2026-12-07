@@ -1,6 +1,7 @@
 package com.ct666ai.service;
 
 import com.ct666ai.tool.CalculatorTools;
+import com.ct666ai.tool.SessionTools;
 import com.ct666ai.tool.TimeTools;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.model.ChatModel;
@@ -13,6 +14,8 @@ import org.springframework.ai.session.compaction.TurnCountTrigger;
 import org.springframework.ai.session.compaction.WindowCompactionStrategy;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
+
+import java.util.Map;
 
 @Service
 public class ChatService {
@@ -27,11 +30,14 @@ public class ChatService {
 
     private final TimeTools timeTools;
 
-    public ChatService(ChatClient.Builder builder, ChatModel chatModel, SessionService sessionService, SessionCacheService sessionCacheService, CalculatorTools calculatorTools, TimeTools timeTools){
+    private final SessionTools sessionTools;
+
+    public ChatService(ChatClient.Builder builder, ChatModel chatModel, SessionService sessionService, SessionCacheService sessionCacheService, CalculatorTools calculatorTools, TimeTools timeTools, SessionTools sessionTools){
         this.sessionService = sessionService;
         this.sessionCacheService = sessionCacheService;
         this.calculatorTools = calculatorTools;
         this.timeTools = timeTools;
+        this.sessionTools = sessionTools;
 
 //        sessionService=DefaultSessionService.builder()
 //                .sessionRepository(
@@ -75,7 +81,8 @@ public class ChatService {
             return client.prompt()
                     .user(message)
                     .advisors(SessionAdvisors.session(conversationId))
-                    .tools(calculatorTools,timeTools)
+                    .tools(calculatorTools,timeTools,sessionTools)
+                    .toolContext(Map.of("conversationId", conversationId))
                     .call()
                     .content();
         }finally {
@@ -87,7 +94,8 @@ public class ChatService {
         return client.prompt()
                 .user(message)
                 .advisors(SessionAdvisors.session(conversationId))
-                .tools(calculatorTools,timeTools)
+                .tools(calculatorTools,timeTools,sessionTools)
+                .toolContext(Map.of("conversationId", conversationId))
                 .stream()
                 .content()
                 .doFinally(signalType -> {
