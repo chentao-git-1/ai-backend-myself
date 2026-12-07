@@ -4,8 +4,6 @@ package com.ct666ai.service;
 import com.ct666ai.dto.StudyDay;
 import com.ct666ai.dto.StudyPlan;
 import org.springframework.ai.chat.client.ChatClient;
-import org.springframework.ai.chat.model.ChatModel;
-import org.springframework.ai.session.SessionService;
 import org.springframework.stereotype.Service;
 
 
@@ -33,6 +31,11 @@ public class StudyPlanService {
     }
 
     public StudyPlan generatePlan(String message){
+
+        if (message == null || message.isBlank()) {
+            throw new IllegalArgumentException("学习主题不能为空");
+        }
+
         StudyPlan studyPlan=client.prompt()
                 .user(message)
                 .call()
@@ -60,7 +63,7 @@ public class StudyPlanService {
 
         // TODO 2：检查是否恰好有3天
         if(plan.days().size()!=3)
-            throw new RuntimeException();
+            throw new IllegalStateException("学习计划必须恰好包含三天");
 
         // TODO 3：遍历每天的学习安排
         for (StudyDay studyDay :studyDaysList){
