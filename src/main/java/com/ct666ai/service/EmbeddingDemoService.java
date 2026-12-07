@@ -81,6 +81,6 @@ public class EmbeddingDemoService {
 
 
         // TODO 6：计算并返回余弦相似度
-        return dotProduct/norm1/norm2
+        return dotProduct/norm1/norm2;
     }
 }
