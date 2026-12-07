@@ -41,8 +41,9 @@ public class EmbeddingController {
 
         // TODO 3：返回两个文本和相似度
         return Map.of(
-                "text1",text1+":"+cos,
-                "text2",text2+":"+cos
+                "text1", text1,
+                "text2", text2,
+                "similarity", cos
         );
     }
 }
