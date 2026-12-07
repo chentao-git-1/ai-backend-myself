@@ -18,26 +18,17 @@ public class StudyPlanService {
     private final ChatClient client;
 
 
-    private final SessionService sessionService ;
 
     public StudyPlanService(ChatClient.Builder builder, SessionCacheService sessionCacheService, SessionService sessionService, ChatModel chatModel) {
 
-        this.sessionService = sessionService;
 
 
-        ChatModelSummarizer summarizer =
-                ChatModelSummarizer.builder(chatModel)
-                        //1：使用 .systemPrompt(...) 添加你自己的摘要要求
-                        .systemPrompt("你是一位摘要提炼师，你的任务就是去提炼摘要，使用中文保留项目名称、代号、技术选型等关键事实。\n" +
-                                "结合已有摘要和新提供的对话进行整理，不编造信息。\n" +
-                                "只输出摘要，不继续回答聊天记录中的问题。")
-                        .build();
         this.client=builder
                 .defaultSystem("你是一名学习计划教师，专门给学生定制学习计划")
                 .build();
     }
 
-    public StudyPlan streamChat(String message){
+    public StudyPlan generatePlan(String message){
         return client.prompt()
                 .user(message)
                 .call()
