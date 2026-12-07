@@ -49,30 +49,32 @@ public class StudyPlanService {
 
     private void validatePlan(StudyPlan plan) {
 
-        List<StudyDay> studyDaysList=plan.days();
+
 
         // TODO 1：检查 plan 和 days 是否为空
 
         if (plan==null||plan.days().size()==0)
             throw new RuntimeException();
 
+        List<StudyDay> studyDaysList=plan.days();
+
         // TODO 2：检查是否恰好有3天
-        if(plan.days().size()==3)
+        if(plan.days().size()!=3)
             throw new RuntimeException();
 
         // TODO 3：遍历每天的学习安排
-        int count=0;
         for (StudyDay studyDay :studyDaysList){
             System.out.println(studyDay);
             // TODO 4：检查 minutes 是否等于180
-            count+=studyDay.minutes();
-            if (studyDay.tasks().size()>3) {
-                System.out.println("达标");
+            if(studyDay.minutes()!=180)
+                throw new IllegalStateException("每天学习时间必须为180分钟");
+            if (studyDay.tasks() == null
+                    || studyDay.tasks().size() < 3) {
+                throw new IllegalStateException("每天至少需要三项任务");
             }
 
         }
-        if(count==180)
-            System.out.println("minutes等于180");
+
 
 
 
