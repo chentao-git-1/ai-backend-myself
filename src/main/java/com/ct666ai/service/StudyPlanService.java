@@ -18,9 +18,7 @@ public class StudyPlanService {
 
 
 
-    public StudyPlanService(ChatClient.Builder builder, SessionCacheService sessionCacheService, SessionService sessionService, ChatModel chatModel) {
-
-
+    public StudyPlanService(ChatClient.Builder builder) {
 
         this.client=builder
                 .defaultSystem("你是一名专业的学习规划助手。\n" +
@@ -39,9 +37,9 @@ public class StudyPlanService {
                 .user(message)
                 .call()
                 .entity(StudyPlan.class);
-            if (studyPlan == null) {
-                return null;
-            }
+        if (studyPlan == null) {
+            throw new IllegalStateException("AI未能生成有效学习计划");
+        }
         validatePlan(studyPlan);
         return studyPlan;
 
@@ -53,8 +51,10 @@ public class StudyPlanService {
 
         // TODO 1：检查 plan 和 days 是否为空
 
-        if (plan==null||plan.days().size()==0)
-            throw new RuntimeException();
+        if (plan == null || plan.days() == null
+                || plan.days().isEmpty()) {
+            throw new IllegalStateException("学习计划不能为空");
+        }
 
         List<StudyDay> studyDaysList=plan.days();
 
