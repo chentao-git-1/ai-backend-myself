@@ -58,7 +58,7 @@ public class EmbeddingDemoService {
         // TODO 3：检查两个向量的维度是否相同
         int dimensions1=embed1.length;
         int dimensions2=embed2.length;
-        if (dimensions1==dimensions2){
+        if (dimensions1!=dimensions2){
             throw new IllegalAccessException("向量的维度出错");
         }
 
@@ -69,8 +69,8 @@ public class EmbeddingDemoService {
         // TODO 4：使用 for 循环计算点积和两个向量的模长平方
         for(int i=0;i<dimensions1;i++){
             dotProduct+=embed1[i]*embed2[i];
-            norm1=embed1[i]*embed1[i];
-            norm2=embed2[i]*embed2[i];
+            norm1+=embed1[i]*embed1[i];
+            norm2+=embed2[i]*embed2[i];
 
         }
 
@@ -81,6 +81,6 @@ public class EmbeddingDemoService {
 
 
         // TODO 6：计算并返回余弦相似度
-        return dotProduct/norm1/norm2;
+        return dotProduct/Math.sqrt(norm1)/Math.sqrt(norm2);
     }
 }
