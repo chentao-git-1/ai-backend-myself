@@ -1,6 +1,7 @@
 package com.ct666ai.service;
 
 import com.ct666ai.tool.CalculatorTools;
+import com.ct666ai.tool.TimeTools;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.session.DefaultSessionService;
@@ -24,10 +25,13 @@ public class ChatService {
 
     private final CalculatorTools calculatorTools;
 
-    public ChatService(ChatClient.Builder builder, ChatModel chatModel, SessionService sessionService, SessionCacheService sessionCacheService, CalculatorTools calculatorTools){
+    private final TimeTools timeTools;
+
+    public ChatService(ChatClient.Builder builder, ChatModel chatModel, SessionService sessionService, SessionCacheService sessionCacheService, CalculatorTools calculatorTools, TimeTools timeTools){
         this.sessionService = sessionService;
         this.sessionCacheService = sessionCacheService;
         this.calculatorTools = calculatorTools;
+        this.timeTools = timeTools;
 
 //        sessionService=DefaultSessionService.builder()
 //                .sessionRepository(
@@ -43,11 +47,7 @@ public class ChatService {
                                 "只输出摘要，不继续回答聊天记录中的问题。")
                         .build();
         this.client=builder
-                .defaultSystem("你是一名Java后端开发老师。\n" +
-                        "任务：帮助学生掌握Java后端开发。\n" +
-                        "背景：学生具备Spring Boot基础。\n" +
-                        "约束：先讲原理，不直接提供练习答案。\n" +
-                        "输出要求：原理讲解、代码示例、思考题。")
+                .defaultSystem("ai")
                 .defaultAdvisors(
                         SessionAdvisors.builder(this.sessionService)
                                 .compaction(
@@ -61,6 +61,7 @@ public class ChatService {
                                                 .build()
                                 ).build()
                 )
+
                 .build();
 
 
@@ -74,7 +75,7 @@ public class ChatService {
             return client.prompt()
                     .user(message)
                     .advisors(SessionAdvisors.session(conversationId))
-                    .tools(calculatorTools)
+                    .tools(calculatorTools,timeTools)
                     .call()
                     .content();
         }finally {
@@ -86,7 +87,7 @@ public class ChatService {
         return client.prompt()
                 .user(message)
                 .advisors(SessionAdvisors.session(conversationId))
-                .tools(calculatorTools)
+                .tools(calculatorTools,timeTools)
                 .stream()
                 .content()
                 .doFinally(signalType -> {
