@@ -15,16 +15,16 @@ public class ChunkService {
     public List<TextChunk> splitText(
             String text,
             int chunkSize,
-            int overlap) throws IllegalAccessException {
+            int overlap) throws IllegalArgumentException {
 
         // TODO 1：校验 text 不为空
         if(text==null||text.isBlank()){
-            throw new IllegalAccessException("文本不能为空");
+            throw new IllegalArgumentException("文本不能为空");
         }
 
         // TODO 2：校验 chunkSize 和 overlap 合法
-        if(overlap <= 0 || chunkSize <= overlap){
-            throw new IllegalAccessException("chunkSize和overlap非法");
+        if(overlap < 0 || chunkSize <= overlap){
+            throw new IllegalArgumentException("chunkSize和overlap非法");
         }
 
 
@@ -32,18 +32,15 @@ public class ChunkService {
 
         int start = 0;
         int index = 0;
-        int end=0;
 
         while (start < text.length()) {
 
             // TODO 3：计算当前片段的结束位置
 
-            int startAndEnd=Math.min((start+chunkSize),text.length());
+            int end=Math.min((start+chunkSize),text.length());
 
             // TODO 4：使用 substring 截取文本
-            String content=text.substring(start,startAndEnd);
-
-            end=startAndEnd;
+            String content=text.substring(start,end);
 
             // TODO 5：创建 TextChunk 并加入集合
             TextChunk textChunk = new TextChunk(index, start, end, content);
@@ -59,7 +56,7 @@ public class ChunkService {
             start+=chunkSize-overlap;
 
 
-            if (startAndEnd>=text.length()){
+            if (end>=text.length()){
                 break;
             }
 
