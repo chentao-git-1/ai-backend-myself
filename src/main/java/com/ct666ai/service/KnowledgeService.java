@@ -73,12 +73,12 @@ public class KnowledgeService {
 
         // TODO 1：校验 question 和 topK
 
-        if(question==null||topK<0)
-            throw new IllegalArgumentException("question 和 topK非法");
-
+        if (question == null || question.isBlank() || topK <= 0) {
+            throw new IllegalArgumentException("查询参数不合法");
+        }
         // TODO 2：如果知识库为空，返回空集合
-        if(store.isEmpty())
-            return null;
+        if (store.isEmpty())
+            return List.of();
 
 
         // TODO 3：生成用户问题的向量
@@ -90,7 +90,7 @@ public class KnowledgeService {
         for(KnowledgeChunk s:store){
             // TODO 5：计算问题向量与每个文档向量的相似度
             double calculateSimilarity = embeddingDemoService
-                    .calculateSimilarity(embed, s.chunk().content());
+                    .cosineSimilarity(embed, s.vector());
             // TODO 6：创建 SearchResult 并加入 results
             SearchResult searchResult=new SearchResult(s.documentId(),s.chunk(),calculateSimilarity);
             results.add(searchResult);
@@ -104,7 +104,7 @@ public class KnowledgeService {
 
 
         // TODO 8：返回前 topK 个结果
-         return results.subList(0,topK);
+         return results.subList(0,Math.min(topK, results.size()));
 
     }
 
