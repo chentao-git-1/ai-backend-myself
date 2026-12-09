@@ -37,27 +37,19 @@ public class EmbeddingDemoService {
         return Map.of(
                 "text", text,
                 "dimensions", dimensions,
-                "vectorPreview", vectorPreview
+                "vector", vector
         );
     }
 
-    public double calculateSimilarity(
-            String text1,
-            String text2) throws IllegalAccessException {
+    public double cosineSimilarity(
+            float[] vector1,
+            float[] vector2) {
 
-        // TODO 1：检查两个文本是否为空
-        if(text1==null||text1.isBlank()||text2==null||text2.isBlank()){
-            throw new IllegalArgumentException("文本为空");
-        }
-
-        // TODO 2：分别生成两个文本的向量
-        float[] embed1 = embeddingModel.embed(text1);
-        float[] embed2 = embeddingModel.embed(text2);
 
 
         // TODO 3：检查两个向量的维度是否相同
-        int dimensions1=embed1.length;
-        int dimensions2=embed2.length;
+        int dimensions1=vector1.length;
+        int dimensions2=vector2.length;
         if (dimensions1!=dimensions2){
             throw new IllegalStateException("向量的维度出错");
         }
@@ -68,9 +60,9 @@ public class EmbeddingDemoService {
 
         // TODO 4：使用 for 循环计算点积和两个向量的模长平方
         for(int i=0;i<dimensions1;i++){
-            dotProduct+=embed1[i]*embed2[i];
-            norm1+=embed1[i]*embed1[i];
-            norm2+=embed2[i]*embed2[i];
+            dotProduct+=vector1[i]*vector2[i];
+            norm1+=vector1[i]*vector1[i];
+            norm2+=vector2[i]*vector2[i];
 
         }
 
@@ -82,5 +74,21 @@ public class EmbeddingDemoService {
 
         // TODO 6：计算并返回余弦相似度
         return dotProduct/Math.sqrt(norm1)/Math.sqrt(norm2);
+
+    }
+
+    public double calculateSimilarity(
+            Object text1,
+            String text2){
+
+        float[] vector1;
+        if (text1 instanceof String)
+            vector1 =embeddingModel.embed(text1.toString());
+        else
+            vector1= (float[]) text1;
+        float[] vector2=embeddingModel.embed(text2);
+
+        return cosineSimilarity(vector1, vector2);
+
     }
 }
