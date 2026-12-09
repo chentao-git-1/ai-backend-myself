@@ -25,12 +25,14 @@ public class KnowledgeController {
     }
 
     @PostMapping("/add")
-    public void addKnowledge(@RequestBody ChunkRequest chunkRequest)
-            throws IllegalAccessException {
-        String text=chunkRequest.text();
-        int chunkSize=chunkRequest.chunkSize();
-        int overlap=chunkRequest.overlap();
-        knowledgeService.addDocument(text,chunkSize,overlap);
+    public Map<String, Object> addKnowledge(
+            @RequestBody ChunkRequest request) throws IllegalAccessException {
+
+        return knowledgeService.addDocument(
+                request.text(),
+                request.chunkSize(),
+                request.overlap()
+        );
     }
 
     @PostMapping("/search")
