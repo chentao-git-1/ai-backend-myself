@@ -37,12 +37,19 @@ public class DocumentParserService {
         }
 
         String text=null;
+
+        long maxSize = fileName.endsWith(".pdf")
+                ? 512 * 1024L
+                : 32 * 1024L;
+
+        if (file.getSize() > maxSize) {
+            throw new IllegalArgumentException("文件过大");
+        }
+
         byte[] bytes = file.getBytes();
 
         if(fileName.endsWith(".txt")
                 || fileName.endsWith(".md")){
-            if(file.getSize()>32 * 1024)
-                throw new IOException("文件过大");
 
 
 
@@ -53,6 +60,11 @@ public class DocumentParserService {
 
         }else if(fileName.endsWith(".pdf")){
             text=extractPdf(bytes);
+            if (text.length() > 12000) {
+                throw new IllegalArgumentException(
+                        "PDF文本内容过长"
+                );
+            }
         }
 
 
