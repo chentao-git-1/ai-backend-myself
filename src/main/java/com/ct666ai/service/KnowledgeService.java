@@ -54,12 +54,6 @@ public class KnowledgeService {
 
         }
         store.addAll(knowledgeChunks);
-
-
-
-
-
-
         // TODO 7：返回文档ID和片段数量
         return Map.of(
                 "documentId",documentId,

@@ -5,12 +5,13 @@ import com.ct666ai.dto.ChunkRequest;
 import com.ct666ai.dto.KnowledgeChunk;
 import com.ct666ai.dto.SearchRequest;
 import com.ct666ai.dto.SearchResult;
+import com.ct666ai.service.DocumentParserService;
 import com.ct666ai.service.KnowledgeService;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.MediaType;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 
@@ -20,8 +21,11 @@ public class KnowledgeController {
 
     private final KnowledgeService knowledgeService;
 
-    public KnowledgeController(KnowledgeService knowledgeService) {
+    private final DocumentParserService documentParserService;
+
+    public KnowledgeController(KnowledgeService knowledgeService, DocumentParserService documentParserService) {
         this.knowledgeService = knowledgeService;
+        this.documentParserService = documentParserService;
     }
 
     @PostMapping("/add")
@@ -38,5 +42,22 @@ public class KnowledgeController {
     @PostMapping("/search")
     public List<SearchResult> searchKnowledge(@RequestBody SearchRequest searchRequest){
         return knowledgeService.search(searchRequest.question(),searchRequest.topK());
+    }
+
+    @PostMapping(
+            value = "/upload",
+            consumes = MediaType.MULTIPART_FORM_DATA_VALUE
+    )
+    public Map<String, Object> upload(
+            @RequestParam("file") MultipartFile file)
+            throws IOException, IllegalAccessException {
+
+        // TODO 1：调用 DocumentParserService 提取文本
+        String extractText = documentParserService.extractText(file);
+        // TODO 2：调用已有的 KnowledgeService.addDocument()
+        return knowledgeService.addDocument(extractText,500, 100);
+
+        // TODO 3：返回入库结果
+
     }
 }
