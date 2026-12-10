@@ -21,12 +21,17 @@ public class DocumentParserService {
         if(file.getSize()>32 * 1024)
             throw new IOException("文件过大");
 
-        // TODO 3：获取文件名称
-        String fileName=file.getOriginalFilename();
+        String fileName = file.getOriginalFilename();
 
-        // TODO 4：判断是否为 txt 或 md 文件
-        if (fileName != null) {
-            boolean type = fileName.endsWith(".txt");
+        if (fileName == null || fileName.isBlank()) {
+            throw new IllegalArgumentException("文件名不能为空");
+        }
+
+        fileName = fileName.toLowerCase(Locale.ROOT);
+
+        if (!fileName.endsWith(".txt")
+                && !fileName.endsWith(".md")) {
+            throw new IllegalArgumentException("仅支持TXT和Markdown文件");
         }
 
         // TODO 5：读取字节并转换成 String
@@ -38,9 +43,9 @@ public class DocumentParserService {
         );
 
         // TODO 6：检查文本是否为空白，并返回文本
-        if(text.isBlank())
-            return "文件为空";
-
+        if (text.isBlank()) {
+            throw new IllegalArgumentException("文件内容不能为空");
+        }
         return text;
     }
 }

@@ -135,7 +135,7 @@ public class ChatService {
 
         // TODO 3：遍历 SearchResult
         for(SearchResult result:results){
-            if(result.score()<0.78)
+            if(result.score()<0.1)
                 continue;
             // TODO 4：获取每个结果的原文
             String s=result.chunk().content();
@@ -184,11 +184,11 @@ public class ChatService {
 
         String searchesult=buildKnowledgeContext(search);
 
-//        if (searchesult.isBlank()) {
-//            return Flux.just(
-//                    "当前知识库中没有找到足够的相关资料2。"
-//            );
-//        }
+        if (searchesult.isBlank()) {
+            return Flux.just(
+                    "当前知识库中没有找到足够的相关资料2。"
+            );
+        }
 
         // TODO 4：构建 RAG System Prompt
         String ragSyatemPrompt=
