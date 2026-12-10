@@ -129,19 +129,26 @@ public class ChatService {
             List<SearchResult> results) {
 
         // TODO 1：判断检索结果是否为空
-        if(results.isEmpty())
-            throw new IllegalArgumentException("检索结果为空");
 
         // TODO 2：创建 StringBuilder
         StringBuilder stringBuilder=new StringBuilder();
 
         // TODO 3：遍历 SearchResult
         for(SearchResult result:results){
+            if(result.score()<0.78)
+                continue;
             // TODO 4：获取每个结果的原文
             String s=result.chunk().content();
 
             // TODO 5：将原文拼接到上下文中
-            stringBuilder.append(s);
+            stringBuilder
+                    .append("文档ID：")
+                    .append(result.documentId())
+                    .append("\n片段序号：")
+                    .append(result.chunk().index())
+                    .append("\n")
+                    .append(result.chunk().content())
+                    .append("\n\n");
 
         }
 
@@ -166,6 +173,13 @@ public class ChatService {
 
         // TODO 3：调用 buildKnowledgeContext()
         // 构建上下文
+
+        if (search.isEmpty()) {
+            return Flux.just(
+                    "当前知识库中没有找到足够的相关资料。"
+            );
+        }
+
         String searchesult=buildKnowledgeContext(search);
 
         // TODO 4：构建 RAG System Prompt
@@ -182,7 +196,8 @@ public class ChatService {
         return client.prompt()
                 .advisors(SessionAdvisors.session(conversationId))
                 .system(searchesult)
-                .user(message)
+                .user( "【参考资料】\n" + searchesult
+                        + "\n\n【用户问题】\n" + message)
                 .tools(calculatorTools,timeTools,sessionTools)
                 .toolContext(Map.of("conversationId", conversationId))
                 .stream()
