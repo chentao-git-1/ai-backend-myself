@@ -2,7 +2,6 @@ package com.ct666ai.controller;
 
 
 import com.ct666ai.dto.ChunkRequest;
-import com.ct666ai.dto.KnowledgeChunk;
 import com.ct666ai.dto.SearchRequest;
 import com.ct666ai.dto.SearchResult;
 import com.ct666ai.service.DocumentParserService;
