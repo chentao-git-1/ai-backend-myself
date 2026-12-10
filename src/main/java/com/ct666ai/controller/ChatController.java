@@ -1,5 +1,6 @@
 package com.ct666ai.controller;
 
+import com.ct666ai.dto.RagChatRequest;
 import com.ct666ai.service.ChatService;
 import com.ct666ai.service.SessionCacheService;
 import org.springframework.http.MediaType;
@@ -18,6 +19,7 @@ public class ChatController {
 
     private final ChatService chatService;
     private final SessionCacheService sessionCacheService;
+
 
     public ChatController(ChatService chatService, SessionCacheService sessionCacheService) {
         this.chatService = chatService;
@@ -61,6 +63,17 @@ public class ChatController {
 
         // TODO：调用 SessionCacheService
         return sessionCacheService.getMessageCount(conversationId);
+    }
+
+    @PostMapping(
+            value = "/chat/rag/stream",
+            produces = MediaType.TEXT_EVENT_STREAM_VALUE
+    )
+    public Flux<String> ragChat(
+            @RequestBody RagChatRequest request) {
+
+        // TODO：调用 ChatService 的 streamRagChat()
+        return chatService.streamRagChat(request.question(),request.conversationId(), request.topK());
     }
 
 
