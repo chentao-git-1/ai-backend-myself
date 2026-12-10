@@ -163,8 +163,10 @@ public class ChatService {
             int topK) {
 
         // TODO 1：校验 message 和 conversationId
-        if(message==null||message.isBlank()||conversationId==null){
-            throw new IllegalArgumentException("非法message 和 conversationId");
+        if (message == null || message.isBlank()
+                || conversationId == null
+                || conversationId.isBlank()) {
+            throw new IllegalArgumentException("请求参数不合法");
         }
 
         // TODO 2：调用 knowledgeService.search()
@@ -182,6 +184,12 @@ public class ChatService {
 
         String searchesult=buildKnowledgeContext(search);
 
+        if (searchesult.isBlank()) {
+            return Flux.just(
+                    "当前知识库中没有找到足够的相关资料。"
+            );
+        }
+
         // TODO 4：构建 RAG System Prompt
         String ragSyatemPrompt=
                 "你是一个 Java 后端知识库助手。\n" +
@@ -195,7 +203,7 @@ public class ChatService {
         // TODO 5：使用现有 ChatClient 发起请求
         return client.prompt()
                 .advisors(SessionAdvisors.session(conversationId))
-                .system(searchesult)
+                .system(ragSyatemPrompt)
                 .user( "【参考资料】\n" + searchesult
                         + "\n\n【用户问题】\n" + message)
                 .tools(calculatorTools,timeTools,sessionTools)
