@@ -18,8 +18,6 @@ public class KnowledgeService {
 
     private final VectorStore vectorStore;
 
-    private final List<KnowledgeChunk> store =
-            new CopyOnWriteArrayList<>();
     // TODO：通过构造器完成三个依赖的注入
     public KnowledgeService(ChunkService chunkService, VectorStore vectorStore) {
         this.chunkService = chunkService;
@@ -97,7 +95,7 @@ public class KnowledgeService {
             Map<String, Object> metadata = document.getMetadata();
 
             // TODO 1：取出原始 documentId
-            String documentId=document.getId();
+            String documentId = (String) metadata.get("documentId");
 
             // TODO 2：取出 chunkIndex、start、end
             int index =

@@ -10,7 +10,7 @@ import org.springframework.web.server.ResponseStatusException;
 import java.util.List;
 import java.util.Map;
 
-@RestController
+//@RestController
 //@RequestMapping("/api/milvus-demo")
 public class MilvusDemoController {
 
