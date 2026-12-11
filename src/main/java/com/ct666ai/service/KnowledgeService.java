@@ -1,7 +1,7 @@
 package com.ct666ai.service;
 
 import com.ct666ai.dto.KnowledgeChunk;
-import com.ct666ai.dto.SearchRequest;
+import org.springframework.ai.vectorstore.SearchRequest;
 import com.ct666ai.dto.SearchResult;
 import com.ct666ai.dto.TextChunk;
 import org.springframework.ai.document.Document;
@@ -80,12 +80,12 @@ public class KnowledgeService {
             throw new IllegalArgumentException("查询参数不合法");
         }
 
-//        SearchRequest request = SearchRequest.builder()
-//                .query(question)
-//                .topK(topK)
-//                .similarityThreshold(0.0)
-//                .build();
-        SearchRequest request =new SearchRequest(question,topK);
+        SearchRequest request = SearchRequest.builder()
+                .query(question)
+                .topK(topK)
+                .similarityThreshold(0.0)
+                .build();
+
 
                 List<Document> documents =
                 vectorStore.similaritySearch(String.valueOf(request));
