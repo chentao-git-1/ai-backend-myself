@@ -86,7 +86,7 @@ public class KnowledgeService {
 
 
                 List<Document> documents =
-                vectorStore.similaritySearch(String.valueOf(request));
+                vectorStore.similaritySearch(request);
 
         List<SearchResult> results = new ArrayList<>();
 
