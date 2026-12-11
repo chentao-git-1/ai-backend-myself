@@ -7,6 +7,7 @@ import com.ct666ai.dto.TextChunk;
 import org.springframework.ai.document.Document;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.stereotype.Service;
+import org.springframework.ai.vectorstore.filter.FilterExpressionBuilder;
 
 import java.util.*;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -60,6 +61,13 @@ public class KnowledgeService {
         // TODO 4：调用 vectorStore，一次提交 documents
         vectorStore.add(documents);
 
+        for (Document document : documents) {
+            System.out.println("Milvus写入前检查：");
+            System.out.println("Document ID：" + document.getId());
+            System.out.println("Metadata：" + document.getMetadata());
+        }
+
+
         // TODO 5：返回原来的响应结构
         // documentId：原始文档ID
         // TextChunkSize：片段数量
@@ -72,20 +80,34 @@ public class KnowledgeService {
 
     public List<SearchResult> search(
             String question,
-            int topK) {
+            int topK,
+            String targetDocumentId) {
 
         if (question == null || question.isBlank() || topK <= 0) {
             throw new IllegalArgumentException("查询参数不合法");
         }
 
-        SearchRequest request = SearchRequest.builder()
+        SearchRequest.Builder requestBuilder = SearchRequest.builder()
                 .query(question)
                 .topK(topK)
-                .similarityThreshold(0.0)
-                .build();
+                .similarityThreshold(0.0);
 
+        // 有目标文档时，增加元数据过滤条件
+        if (targetDocumentId != null && !targetDocumentId.isBlank()) {
+            FilterExpressionBuilder filterBuilder =
+                    new FilterExpressionBuilder();
 
-                List<Document> documents =
+            requestBuilder.filterExpression(
+                    filterBuilder
+                            .eq("documentId", targetDocumentId.trim())
+                            .build()
+            );
+        }
+
+        // 条件组装完成后，再构建请求
+        SearchRequest request = requestBuilder.build();
+
+        List<Document> documents =
                 vectorStore.similaritySearch(request);
 
         List<SearchResult> results = new ArrayList<>();
@@ -114,6 +136,10 @@ public class KnowledgeService {
         }
 
         return results;
+    }
+
+    public List<SearchResult> search(String question, int topK) {
+        return search(question, topK, null);
     }
 
 
