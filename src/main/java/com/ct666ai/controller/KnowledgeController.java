@@ -2,6 +2,7 @@ package com.ct666ai.controller;
 
 
 import com.ct666ai.dto.ChunkRequest;
+import com.ct666ai.dto.KnowledgeDocument;
 import com.ct666ai.dto.SearchRequest;
 import com.ct666ai.dto.SearchResult;
 import com.ct666ai.service.DocumentParserService;
@@ -59,9 +60,21 @@ public class KnowledgeController {
         // TODO 1：调用 DocumentParserService 提取文本
         String extractText = documentParserService.extractText(file);
         // TODO 2：调用已有的 KnowledgeService.addDocument()
-        return knowledgeService.addDocument(extractText,500, 100);
+        return knowledgeService.addUploadedDocument(
+                extractText,
+                file.getOriginalFilename(),
+                file.getSize()
+        );
 
         // TODO 3：返回入库结果
+
+    }
+
+    @GetMapping("/documents")
+    public List<KnowledgeDocument> listDocuments() {
+
+        // TODO：调用 Service 查询文档列表
+        return knowledgeService.listDocuments();
 
     }
 }

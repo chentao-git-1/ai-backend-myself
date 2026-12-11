@@ -1,6 +1,8 @@
 package com.ct666ai.service;
 
 import com.ct666ai.dto.KnowledgeChunk;
+import com.ct666ai.dto.KnowledgeDocument;
+import com.ct666ai.repository.KnowledgeRepository;
 import org.springframework.ai.vectorstore.SearchRequest;
 import com.ct666ai.dto.SearchResult;
 import com.ct666ai.dto.TextChunk;
@@ -8,6 +10,7 @@ import org.springframework.ai.document.Document;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.stereotype.Service;
 import org.springframework.ai.vectorstore.filter.FilterExpressionBuilder;
+import org.springframework.web.bind.annotation.GetMapping;
 
 import java.util.*;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -19,11 +22,13 @@ public class KnowledgeService {
 
     private final VectorStore vectorStore;
 
-    // TODO：通过构造器完成三个依赖的注入
-    public KnowledgeService(ChunkService chunkService, VectorStore vectorStore) {
-        this.chunkService = chunkService;
+    private final KnowledgeRepository knowledgeRepository;
 
+    // TODO：通过构造器完成三个依赖的注入
+    public KnowledgeService(ChunkService chunkService, VectorStore vectorStore, KnowledgeRepository knowledgeRepository) {
+        this.chunkService = chunkService;
         this.vectorStore = vectorStore;
+        this.knowledgeRepository = knowledgeRepository;
     }
 
 
@@ -142,6 +147,37 @@ public class KnowledgeService {
         return search(question, topK, null);
     }
 
+    public Map<String, Object> addUploadedDocument(
+            String text,
+            String filename,
+            long fileSize) throws IllegalAccessException {
+
+        // TODO 1：调用 addDocument(text, 500, 100)
+        Map<String, Object> result = addDocument(text, 500, 100);
+
+        // TODO 2：获取返回的 documentId
+        String documentId = result.get("documentId").toString();
+
+        // TODO 3：获取返回的切片数量
+        int chunkCount =
+                ((Number) result.get("TextChunkSize")).intValue();
+
+        // TODO 4：获取文件后缀
+        String fileType = filename
+                .substring(filename.lastIndexOf('.') + 1)
+                .toLowerCase(Locale.ROOT);
+
+        // TODO 5：调用 knowledgeRepository.saveDocument()
+        knowledgeRepository.saveDocument(documentId,filename,fileSize,fileType,chunkCount);
+
+        // TODO 6：返回原来的上传结果
+        return result;
+    }
 
 
+    public List<KnowledgeDocument> listDocuments() {
+
+        return knowledgeRepository.findAll();
+
+    }
 }
