@@ -42,7 +42,10 @@ public class KnowledgeController {
 
     @PostMapping("/search")
     public List<SearchResult> searchKnowledge(@RequestBody SearchRequest searchRequest){
-        return knowledgeService.search(searchRequest.question(),searchRequest.topK(),searchRequest.documentId());
+        return knowledgeService.search(
+                searchRequest.question()
+                ,searchRequest.topK()
+                ,searchRequest.documentId());
     }
 
     @PostMapping(

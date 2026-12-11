@@ -158,6 +158,7 @@ public class ChatService {
     }
 
     public Flux<String> streamRagChat(
+            String documentId,
             String message,
             String conversationId,
             int topK) {
@@ -171,7 +172,7 @@ public class ChatService {
 
         // TODO 2：调用 knowledgeService.search()
         // 获取相关知识片段
-        List<SearchResult> search = knowledgeService.search(message, topK);
+        List<SearchResult> search = knowledgeService.search(message, topK,documentId);
 
         // TODO 3：调用 buildKnowledgeContext()
         // 构建上下文

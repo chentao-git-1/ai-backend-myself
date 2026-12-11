@@ -73,7 +73,11 @@ public class ChatController {
             @RequestBody RagChatRequest request) {
 
         // TODO：调用 ChatService 的 streamRagChat()
-        return chatService.streamRagChat(request.question(),request.conversationId(), request.topK());
+        return chatService.streamRagChat(
+                request.documentId(),
+                request.question(),
+                request.conversationId(),
+                request.topK());
     }
 
 
